@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/dm-sans";
+
+/*
+ * Tema Hype Revenue OS (redesign de dezembro de 2026).
+ * Tema escuro em grafite azulado, com o verde da Hype como cor principal e amarelo e vermelho de apoio.
+ * Space Grotesk nos títulos, DM Sans no texto. Os tokens seguem os nomes do shadcn/ui:
+ * mudar a aparência é mudar estes valores, não as telas.
+ */
+
+:root {
+  --radius: 0.75rem;
+
+  /* Marca */
+  --brand-green: #28af60;
+  --brand-green-soft: #3ccf7a;
+  --brand-yellow: #fada38;
+  --brand-red: #e25050;
+  --brand-red-soft: #f06a6a;
+  --brand-red-strong: #c93c3c;
+  /* Nomes antigos, mantidos para as classes que já os usam (bg-sun, bg-leaf, bg-coral, bg-ember). */
+  --brand-sun: var(--brand-yellow);
+  --brand-leaf: var(--brand-green);
+  --brand-coral: var(--brand-red-soft);
+  --brand-ember: var(--brand-red);
+
+  /* Superfícies, do fundo para cima */
+  --surface-base: #0e1115;
+  --surface-sidebar: #10131a;
+  --surface-card: #171a21;
+  --surface-elevated: #1c2028;
+  --surface-muted: #20242b;
+  --surface-line: #262a31;
+  --surface-line-strong: #363b45;
+
+  /* Tokens do shadcn/ui */
+  --background: var(--surface-base);
+  --foreground: #ededed;
+  --card: var(--surface-card);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  /* Texto escuro sobre o verde: contraste AA (6,7:1); branco ficaria em 2,8:1. */
+  --primary: var(--brand-green);
+  --primary-foreground: #08130c;
+  --secondary: var(--surface-muted);
+  --secondary-foreground: #d9d9d9;
+  --muted: var(--surface-muted);
+  --muted-foreground: #8b919b;
+  /* Destaque: superfície verde escura, usada em item ativo, linha atual e avisos. */
+  --accent: #15301f;
+  --accent-foreground: var(--foreground);
+  --destructive: var(--brand-red-soft);
+  --destructive-strong: var(--brand-red-strong);
+  --destructive-foreground: #ffffff;
+  --border: var(--surface-line);
+  --border-strong: var(--surface-line-strong);
+  --input: var(--surface-line-strong);
+  --ring: var(--brand-green);
+
+  /* Sidebar */
+  --sidebar: var(--surface-sidebar);
+
+  /* Status de métricas (ADR-008): on_track, at_risk, off_track, no_data */
+  --status-on-track: var(--brand-green-soft);
+  --status-at-risk: var(--brand-yellow);
+  --status-off-track: var(--brand-red-soft);
+  --status-no-data: var(--muted-foreground);
+
+  /* Profundidade */
+  --elevation-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --elevation-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7);
+  --elevation-glow: 0 20px 60px rgb(40 175 96 / 0.08);
+  --gradient-brand: linear-gradient(135deg, var(--brand-green), var(--brand-yellow));
+}
+
+@theme inline {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-border-strong: var(--border-strong);
+  --color-sidebar: var(--sidebar);
+  --color-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sun: var(--brand-sun);
+  --color-leaf: var(--brand-leaf);
+  --color-coral: var(--brand-coral);
+  --color-ember: var(--brand-ember);
+
+  --color-status-on-track: var(--status-on-track);
+  --color-status-at-risk: var(--status-at-risk);
+  --color-status-off-track: var(--status-off-track);
+  --color-status-no-data: var(--status-no-data);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+
+  --shadow-card: var(--elevation-card);
+  --shadow-pop: var(--elevation-pop);
+  --shadow-glow: var(--elevation-glow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: rgb(40 175 96 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /*
+   * Caixas com borda e cantos arredondados nas telas viram cards: fundo um tom acima do fundo da página.
+   * Fica na camada base, então qualquer bg-* explícito na tela continua valendo.
+   */
+  main :where(.rounded-xl, .rounded-2xl, .rounded-3xl):where(.border, .border-2):not(.border-dashed) {
+    background-color: var(--card);
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility text-gradient-brand {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

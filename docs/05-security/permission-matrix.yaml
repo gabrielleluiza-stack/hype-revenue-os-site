@@ -1,0 +1,388 @@
+# docs/05-security/permission-matrix.yaml
+# Fonte única da matriz de permissões (ADR-005; aprovada em 19/12/2026).
+# Gerado a partir de docs/05-security/permission-matrix.md. Se os dois divergirem, corrija o .md,
+# regenere este arquivo e registre a mudança em docs/00-governance/decision-log.md.
+#
+# Convenções:
+# - scope_columns lista as colunas da tabela comparadas com o escopo:
+#   own        -> coluna = auth.uid() (colunas *_person_id/person_id resolvem via org_people.user_id)
+#   team       -> coluna em (equipes das quais o usuário é membro)
+#   department -> coluna em private.authz_scope_units (departamentos da subárvore e suas equipes)
+#   reports    -> pessoa em private.authz_scope_users com scope = 'reports'
+#   org        -> qualquer registro da organização (sem coluna)
+# - Registros sem team_id e sem department_id (nível empresa) só aparecem para department/org;
+#   o responsável sempre vê o próprio registro (permission-matrix.md, regras de leitura).
+# - allowed_scopes = escopos que a organização pode atribuir ao editar cópias dos papéis.
+#   [Recomendação] derivado das células da matriz mais os escopos intermediários coerentes.
+
+version: 1
+scopes: [own, team, department, reports, org]
+
+permissions:
+  admin.organization.update:
+    description: "Editar nome, fuso, semana, ano fiscal"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  admin.members.manage:
+    description: "Convidar, suspender, remover membros"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  admin.roles.manage:
+    description: "Criar e editar papéis; atribuir papéis"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  admin.audit.read:
+    description: "Ler a auditoria"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  admin.access_grants.manage:
+    description: "Aprovar e revogar acesso do suporte"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  admin.data.export:
+    description: "Exportar todos os dados da organização"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: true
+  org.structure.manage:
+    description: "Departamentos, equipes, cargos, vínculos de equipe"
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: false
+  people.person.read:
+    description: "Dados completos de pessoas (e-mail, datas)"
+    table: org_people
+    allowed_scopes: [own, reports, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [user_id]
+      reports: [id]
+  people.person.manage:
+    description: "Criar e editar pessoas, gestor, departamento"
+    table: org_people
+    allowed_scopes: [own, reports, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [user_id]
+      reports: [id]
+  execution.cycle.manage:
+    description: "Criar, abrir e encerrar ciclos trimestrais"
+    table: execution_cycles
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: false
+  execution.plan.read:
+    description: "Ler o Plano Estratégico"
+    table: strategic_plans
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: false
+  execution.plan.manage:
+    description: "Editar e publicar o Plano Estratégico"
+    table: strategic_plans
+    allowed_scopes: [org]
+    sensitive: false
+    requires_aal2: false
+  metrics.definition.manage:
+    description: "Criar e editar definições de métricas"
+    table: metric_definitions
+    allowed_scopes: [department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      department: [department_id, team_id]
+  metrics.target.manage:
+    description: "Definir metas numéricas por período"
+    table: metric_targets
+    allowed_scopes: [department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      department: [department_id, team_id]
+  metrics.value.read:
+    description: "Ler valores e histórico"
+    table: metric_values
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [person_id, entered_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  metrics.value.enter:
+    description: "Lançar e corrigir valores manuais"
+    table: metric_values
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [person_id, entered_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  metrics.scorecard.read:
+    description: "Ver painéis semanais"
+    table: scorecards
+    allowed_scopes: [team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      team: [team_id]
+      department: [team_id]
+  metrics.scorecard.manage:
+    description: "Montar painéis e escolher donos de linha"
+    table: scorecards
+    allowed_scopes: [team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      team: [team_id]
+      department: [team_id]
+  execution.goal.read:
+    description: "Ver objetivos"
+    table: goals
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.goal.manage:
+    description: "Criar e editar objetivos"
+    table: goals
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.priority.read:
+    description: "Ver prioridades trimestrais"
+    table: priorities
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id, created_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.priority.create:
+    description: "Criar prioridades e definir responsável"
+    table: priorities
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id, created_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.priority.update:
+    description: "Atualizar status, marcos e progresso"
+    table: priorities
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id, created_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.priority.close:
+    description: "Encerrar como concluída ou não concluída"
+    table: priorities
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [owner_user_id, created_by]
+      team: [team_id]
+      department: [department_id, team_id]
+  execution.issue.read:
+    description: "Ver issues"
+    table: issues
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [raised_by, owner_user_id]
+      team: [team_id]
+      department: [team_id]
+  execution.issue.create:
+    description: "Registrar issue"
+    table: issues
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [raised_by, owner_user_id]
+      team: [team_id]
+      department: [team_id]
+  execution.issue.resolve:
+    description: "Priorizar, resolver, arquivar issue"
+    table: issues
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [raised_by, owner_user_id]
+      team: [team_id]
+      department: [team_id]
+  execution.meeting.read:
+    description: "Ver reuniões e atas"
+    table: meetings
+    allowed_scopes: [team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      team: [team_id]
+      department: [team_id]
+  execution.meeting.manage:
+    description: "Configurar séries, iniciar e encerrar reuniões"
+    table: meetings
+    allowed_scopes: [team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      team: [team_id]
+      department: [team_id]
+  execution.task.read:
+    description: "Ver tarefas"
+    table: tasks
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [assignee_user_id, created_by]
+      team: [team_id]
+      department: [team_id]
+  execution.task.create:
+    description: "Criar tarefa e atribuir a alguém do escopo"
+    table: tasks
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [assignee_user_id, created_by]
+      team: [team_id]
+      department: [team_id]
+  execution.task.update:
+    description: "Editar, concluir, cancelar tarefa"
+    table: tasks
+    allowed_scopes: [own, team, department, org]
+    sensitive: false
+    requires_aal2: false
+    scope_columns:
+      own: [assignee_user_id, created_by]
+      team: [team_id]
+      department: [team_id]
+
+# Papéis-modelo. Ausência da permissão = sem permissão (deny by default).
+# Cada organização recebe cópias editáveis destes papéis (ADR-005).
+roles:
+  org_admin:
+    requires_aal2: true   # tem permissões admin.* (ADR-005, item 8)
+    permissions:
+      admin.organization.update: org
+      admin.members.manage: org
+      admin.roles.manage: org
+      admin.audit.read: org
+      admin.access_grants.manage: org
+      admin.data.export: org
+      org.structure.manage: org
+      people.person.read: org
+      people.person.manage: org
+      execution.cycle.manage: org
+      execution.plan.read: org
+      execution.plan.manage: org
+      metrics.definition.manage: org
+      metrics.target.manage: org
+      metrics.value.read: org
+      metrics.value.enter: org
+      metrics.scorecard.read: org
+      metrics.scorecard.manage: org
+      execution.goal.read: org
+      execution.goal.manage: org
+      execution.priority.read: org
+      execution.priority.create: org
+      execution.priority.update: org
+      execution.priority.close: org
+      execution.issue.read: org
+      execution.issue.create: org
+      execution.issue.resolve: org
+      execution.meeting.read: org
+      execution.meeting.manage: org
+      execution.task.read: org
+      execution.task.create: org
+      execution.task.update: org
+  manager:
+    permissions:
+      people.person.read: reports
+      execution.plan.read: org
+      metrics.definition.manage: department
+      metrics.target.manage: department
+      metrics.value.read: department
+      metrics.value.enter: department
+      metrics.scorecard.read: department
+      metrics.scorecard.manage: department
+      execution.goal.read: org
+      execution.goal.manage: department
+      execution.priority.read: org
+      execution.priority.create: department
+      execution.priority.update: department
+      execution.priority.close: department
+      execution.issue.read: department
+      execution.issue.create: department
+      execution.issue.resolve: department
+      execution.meeting.read: department
+      execution.meeting.manage: department
+      execution.task.read: department
+      execution.task.create: department
+      execution.task.update: department
+  member:
+    permissions:
+      people.person.read: own
+      execution.plan.read: org
+      metrics.value.read: team
+      metrics.value.enter: own
+      metrics.scorecard.read: team
+      execution.goal.read: org
+      execution.goal.manage: own
+      execution.priority.read: org
+      execution.priority.update: own
+      execution.issue.read: team
+      execution.issue.create: team
+      execution.issue.resolve: team
+      execution.meeting.read: team
+      execution.task.read: team
+      execution.task.create: team
+      execution.task.update: own
+  external_consultant:
+    member_type: external_consultant   # exige expires_at no vínculo; nunca admin.* ou people.*
+    permissions:
+      execution.plan.read: org
+      metrics.value.read: org
+      metrics.scorecard.read: org
+      execution.goal.read: org
+      execution.priority.read: org
+      execution.issue.read: org
+      execution.issue.create: org
+      execution.issue.resolve: org
+      execution.meeting.read: org
+      execution.meeting.manage: org
+      execution.task.read: org
+      execution.task.create: org
+      execution.task.update: own
+
+# Exceções que não cabem na matriz e precisam de regra própria:
+# - RN-EXE-040: o facilitador designado de uma série conduz a reunião sem execution.meeting.manage.
+# - org_people_directory (nome, cargo, departamento, gestor) é visível a todos os membros ativos,
+#   sem permissão. RLS não restringe colunas, por isso a view existe.
+# - Permissões sensíveis (E5: avaliações, PDI, notas de 1:1) não existem nesta versão.
+#   org_admin não as recebe por padrão quando forem criadas (ADR-005, item 6).
